@@ -1,0 +1,30 @@
+# Quadlet unit for rootless Podman (Podman 4.4+ on AlmaLinux 9).
+# Place at ~/.config/containers/systemd/agentfleet.container
+# then: systemctl --user daemon-reload && systemctl --user start agentfleet
+[Unit]
+Description=Agent Fleet
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/agentfleet:2.0.0
+ContainerName=agentfleet
+PublishPort=127.0.0.1:3102:3102
+Volume=agentfleet-data:/app/data:Z
+EnvironmentFile=%h/.config/agentfleet/agentfleet.env
+# Secrets: prefer a mounted env file with 0600 permissions. Rootless Podman
+# cannot read host files outside the user's home without extra mapping.
+ReadOnly=true
+Tmpfs=/tmp:rw,size=64m
+LogDriver=journald
+HealthCmd=wget -qO- http://127.0.0.1:3102/api/health > /dev/null
+HealthInterval=30s
+HealthRetries=3
+HealthStartPeriod=20s
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

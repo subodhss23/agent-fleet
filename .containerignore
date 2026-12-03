@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data
+.env
+.env.*
+!.env.example
+public/screenshots
+*.md
+!README.md
+npm-debug.log*
+.DS_Store
